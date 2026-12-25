@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>待機中</title>
+
+<style>
+    html, body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background-color: white;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: sans-serif;
+    }
+
+    #message {
+        font-size: 60px;
+        font-weight: bold;
+        color: black;
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="message">待機中</div>
+
+<script>
+let wakeLock = null;
+
+// スリープ防止を開始
+async function enableWakeLock() {
+    try {
+        if (!("wakeLock" in navigator)) {
+            console.warn("Wake Lock APIに対応していません");
+            return;
+        }
+
+        if (document.visibilityState !== "visible") {
+            return;
+        }
+
+        if (wakeLock && !wakeLock.released) {
+            return;
+        }
+
+        wakeLock = await navigator.wakeLock.request("screen");
+
+        console.log("スリープ防止を開始しました");
+
+        wakeLock.addEventListener("release", () => {
+            wakeLock = null;
+            console.log("スリープ防止が解除されました");
+        });
+
+    } catch (error) {
+        console.error("スリープ防止に失敗しました", error);
+    }
+}
+
+// ページを開いたら自動実行
+window.addEventListener("load", enableWakeLock);
+
+// タブに戻った場合は再開
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        enableWakeLock();
+    }
+});
+</script>
+
+</body>
+</html>
